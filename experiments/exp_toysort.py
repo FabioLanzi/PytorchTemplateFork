@@ -13,9 +13,7 @@ class CustomCrossEntropyLoss(nn.Module):
     Custom cross entropy loss for transformer model with support for ignore_index.
     """
 
-    def __init__(
-        self,
-    ):
+    def __init__(self):
         super().__init__()
 
     def forward(self, predictions, targets, ignore_index=-1):
@@ -100,13 +98,13 @@ class ToySortExperiment(BaseExperiment):
         }
 
     @staticmethod
-    def inference(model: nn.Module, config: Config, logger: Logger = None):
+    def inference(model: nn.Module, config: Config, logger: Logger | None = None):
         input = torch.randint(0, model.num_digits, (1, 6), dtype=torch.long)
         model.eval()
         with torch.no_grad():
             generated = model.generate(input, max_length=6)
 
-        if not logger:
+        if logger is None:
             logger = print  # very pythonic :)
 
         logger("Input Sequence:", input.tolist()[0])

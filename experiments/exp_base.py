@@ -111,7 +111,7 @@ class BaseExperiment:
                 torch.save(self.model, self.conf.get_checkpoint_path())
 
     @staticmethod
-    def inference(model: nn.Module, config: Config, logger: Logger = None):
+    def inference(model: nn.Module, config: Config, logger: Logger | None = None):
         """
         Perform inference using the provided model. Static method since it does not require an instance of the class but it's useful to have it in the same class.
         Args:
