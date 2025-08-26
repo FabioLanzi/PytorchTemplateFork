@@ -1,5 +1,8 @@
+"""
+This module defines the ToySortExperiment class and its custom loss function.
+"""
+
 import torch
-import torch.nn.functional as F
 from torch import nn, optim
 from torch.utils.data import DataLoader
 
@@ -10,14 +13,25 @@ from utils.logger import Logger
 
 class CustomCrossEntropyLoss(nn.Module):
     """
-    Custom cross entropy loss for transformer model with support for ignore_index.
+    Cross entropy loss for transformer model with support for ignore_index.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
 
-    def forward(self, predictions, targets, ignore_index=-1):
-        return F.cross_entropy(
+    def forward(
+        self, predictions: torch.Tensor, targets: torch.Tensor, ignore_index: int = -1
+    ) -> torch.Tensor:
+        """
+        Computes the cross-entropy loss.
+
+        Args:
+            predictions: Predicted logits from the model
+            targets: Ground truth target indices
+            ignore_index: Specifies a target value that is ignored
+                and does not contribute to the input gradient.
+        """
+        return torch.nn.functional.cross_entropy(
             predictions,
             targets,
             ignore_index=ignore_index,
@@ -27,7 +41,9 @@ class CustomCrossEntropyLoss(nn.Module):
 class ToySortExperiment(BaseExperiment):
     """
     Experiment class for the toy sorting task.
-    Handles sequence-to-sequence learning where the model learns to sort sequences.
+
+    Handles sequence-to-sequence learning where the model learns to sort
+    digit sequences in ascending order.
     """
 
     def __init__(
@@ -44,6 +60,15 @@ class ToySortExperiment(BaseExperiment):
         self.num_digits = conf.get("num_digits", 1)
 
     def train(self, train_loader: DataLoader) -> float:
+        """
+        Train the model for one epoch using the provided DataLoader.
+
+        Args:
+            train_loader: DataLoader for the training set.
+
+        Returns:
+            Average batch training loss.
+        """
         self.model.train()
         self.model.requires_grad_(True)
         total_loss = 0.0
@@ -69,6 +94,17 @@ class ToySortExperiment(BaseExperiment):
         return total_loss / len(train_loader)
 
     def validate(self, val_loader: DataLoader) -> tuple[float, dict]:
+        """
+        Validate the model using the provided DataLoader.
+
+        Args:
+            val_loader: DataLoader for the validation set.
+
+        Returns:
+            A tuple containing a placeholder value and a dictionary containing
+            validation metrics (accuracy, number of correctly predicted
+            sequences, and total number of validated sequences).
+        """
         self.model.eval()
         total_correct = 0
         total_sequences = 0
@@ -99,6 +135,15 @@ class ToySortExperiment(BaseExperiment):
 
     @staticmethod
     def inference(model: nn.Module, config: Config, logger: Logger | None = None):
+        """
+        Run inference on a random input sequence and log the results.
+
+        Args:
+            model: The model to use for inference.
+            config: Configuration object.
+            logger: Logger instance for logging results.
+                If None, prints to console.
+        """
         input = torch.randint(0, model.num_digits, (1, 6), dtype=torch.long)
         model.eval()
         with torch.no_grad():
