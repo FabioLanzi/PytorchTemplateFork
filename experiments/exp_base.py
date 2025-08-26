@@ -2,6 +2,8 @@
 Module containing the BaseExperiment class for managing AI/ML experiments.
 """
 
+from abc import ABC, abstractmethod
+
 import torch
 from torch import nn, optim
 from torch.utils.data import DataLoader
@@ -10,7 +12,7 @@ from configs.config import Config
 from utils.logger import Logger
 
 
-class BaseExperiment:
+class BaseExperiment(ABC):
     """
     Abstract base class that defines the structure of a basic ML/AI experiment.
 
@@ -50,6 +52,7 @@ class BaseExperiment:
         self.conf = conf
         self.min_metric_model = float("inf")  # minimum metric value for model saving
 
+    @abstractmethod
     def train(self, train_loader: DataLoader) -> float:
         """
         Train the model for one epoch using the provided DataLoader.
@@ -60,9 +63,9 @@ class BaseExperiment:
         Returns:
             Average batch training loss.
         """
+        pass
 
-        return 0
-
+    @abstractmethod
     def validate(self, val_loader: DataLoader) -> tuple[float, dict]:
         """
         Validate the model using the provided DataLoader.
@@ -73,8 +76,7 @@ class BaseExperiment:
         Returns:
             A tuple containing the average test loss and a Metrics object.
         """
-
-        return 0, {}
+        pass
 
     def run(
         self,
@@ -134,6 +136,7 @@ class BaseExperiment:
                 torch.save(self.model, self.conf.get_checkpoint_path())
 
     @staticmethod
+    @abstractmethod
     def inference(model: nn.Module, config: Config, logger: Logger | None = None):
         """
         Perform inference using the provided model. Static method since it does
